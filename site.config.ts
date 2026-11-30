@@ -1,4 +1,4 @@
-/** Primary identity, navigation, and homepage composition. */
+/** Site-wide identity, navigation, links, media, and metadata fallbacks. */
 import { defineSiteConfig } from "./src/config/site";
 
 export const siteConfig = defineSiteConfig({
@@ -59,43 +59,6 @@ export const siteConfig = defineSiteConfig({
 		showProfileLinks: false,
 		showAuthor: true,
 		copyright: "All rights reserved.",
-	},
-	pageTitles: {
-		about: {
-			title: "Curriculum Vitae",
-			description:
-				"Education, research experience, internships, teaching, awards, service, and skills.",
-		},
-		researches: {
-			title: "Publications",
-			description: "Publications by Li Kong.",
-		},
-		projects: {
-			title: "Internships",
-			description: "Industry research experience by Li Kong.",
-		},
-		teaching: {
-			title: "Teaching",
-			description: "Teaching experience by Li Kong.",
-		},
-		posts: {
-			title: "News",
-			description: "Recent research, academic, and teaching updates.",
-		},
-	},
-	homeBlocks: {
-		hero: { enabled: true },
-		showcase: { enabled: false, title: "News" },
-		publications: {
-			enabled: true,
-			title: "Publications",
-			description: "Research in optimization, mechanism design, and large language models",
-		},
-		posts: {
-			enabled: true,
-			title: "News",
-			description: "Recent research and academic updates",
-		},
 	},
 });
 

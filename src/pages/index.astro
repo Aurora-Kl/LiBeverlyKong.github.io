@@ -5,6 +5,10 @@ import { getCollection } from "astro:content";
 import { getAllPapers } from "../lib/papers";
 import siteConfig from "../side.config";
 import { Image } from "astro:assets";
+import homeRaw from "../content/pages/home.yml?raw";
+import { homePageSchema, parsePageContent } from "../lib/page-content";
+
+const page = parsePageContent(homeRaw, homePageSchema);
 
 const recentPosts = (await getCollection("posts"))
   .filter((post) => !post.data.draft)
@@ -16,29 +20,6 @@ const recentPosts = (await getCollection("posts"))
   .slice(0, 3);
 
 const papers = getAllPapers();
-const biographyEducation =
-  "I am a second-year master's student at the Gaoling School of Artificial Intelligence, Renmin University of China. I received my B.S. in Computer Science and Technology from Xu Teli Honors College, Beijing Institute of Technology.";
-const biographyResearch =
-  "I am an AI researcher interested in problems that are both intellectually intriguing and practically meaningful. My research interests span large language models, mechanism design, and intelligent systems, and I enjoy exploring new ideas across different areas of AI.";
-const researchInterests = [
-  {
-    label: "Intelligence",
-    statement: "How AI learns, reasons, and evolves.",
-  },
-  {
-    label: "Capability",
-    statement: "Making intelligent systems better, faster, and more reliable.",
-  },
-  {
-    label: "Interaction",
-    statement: "Where intelligence meets incentives, decisions, and the real world.",
-  },
-];
-const currentFocus = [
-  "Auditing neural auction mechanisms",
-  "Applying LLM post-training to domain-specific advertising applications",
-  "Exploring evaluation awareness in large language models",
-];
 const rawProfileImage = siteConfig.hero.profileImage.trim();
 const profileImageUrl = /^https?:/i.test(rawProfileImage)
   ? rawProfileImage
@@ -52,7 +33,7 @@ const profileImageUrl = /^https?:/i.test(rawProfileImage)
       ).href;
 ---
 
-<Layout title="Home" description={siteConfig.hero.subheadline} schemaType="ProfilePage">
+<Layout title={page.seo.title} description={page.seo.description} schemaType="ProfilePage">
   <div class="b-home">
     <section class="b-hero relative isolate overflow-hidden" aria-labelledby="profile-name">
       <div class="absolute inset-0 -z-10 bg-gradient-to-br from-blue-100/80 via-white to-violet-100/70 dark:from-blue-950/45 dark:via-ink-950 dark:to-violet-950/35"></div>
@@ -78,11 +59,11 @@ const profileImageUrl = /^https?:/i.test(rawProfileImage)
             {siteConfig.author}
           </h1>
           <p class="b-profile-note">
-            {siteConfig.hero.headline}
-            <span class="b-profile-wink" role="img" aria-label="wink">😉</span>
+            {page.profileHeadline}
+            <span class="b-profile-wink" role="img" aria-label={page.profileWinkLabel}>😉</span>
           </p>
 
-          <div class="mt-5 flex flex-wrap justify-center gap-3" aria-label="Contact links">
+          <div class="mt-5 flex flex-wrap justify-center gap-3" aria-label={page.contactLinksLabel}>
             {siteConfig.socialLinks.map((link) => {
               const opensNewTab = /^https?:/i.test(link.href);
               return (
@@ -103,22 +84,19 @@ const profileImageUrl = /^https?:/i.test(rawProfileImage)
 
         <div class="md:col-span-8">
           <div>
-            <p class="b-hero-eyebrow">About</p>
-            <h2 class="font-heading text-[2.35rem] font-semibold leading-tight tracking-[-0.03em] text-ink-950 dark:text-white sm:text-[2.75rem]">Biography</h2>
+            <p class="b-hero-eyebrow">{page.biography.eyebrow}</p>
+            <h2 class="font-heading text-[2.35rem] font-semibold leading-tight tracking-[-0.03em] text-ink-950 dark:text-white sm:text-[2.75rem]">{page.biography.title}</h2>
           </div>
 
-          <p class="b-biography-copy">
-            {biographyEducation}
-          </p>
-          <p class="b-biography-copy">
-            {biographyResearch}
-          </p>
+          {page.biography.paragraphs.map((paragraph) => (
+            <p class="b-biography-copy">{paragraph}</p>
+          ))}
 
           <section class="b-interests" aria-labelledby="interests-title">
-            <p class="b-interests-eyebrow">A few things that excite me</p>
-            <h3 id="interests-title">Things I Find Interesting</h3>
+            <p class="b-interests-eyebrow">{page.interests.eyebrow}</p>
+            <h3 id="interests-title">{page.interests.title}</h3>
             <ol class="b-interests-list">
-              {researchInterests.map((item, index) => (
+              {page.interests.items.map((item, index) => (
                 <li class="b-interest-item">
                   <p class="b-interest-label">
                     <span aria-hidden="true">0{index + 1}</span>
@@ -133,10 +111,10 @@ const profileImageUrl = /^https?:/i.test(rawProfileImage)
           <aside class="b-currently" aria-labelledby="currently-title">
             <div class="b-currently-heading">
               <span class="b-currently-pulse" aria-hidden="true"></span>
-              <h3 id="currently-title">Currently</h3>
+              <h3 id="currently-title">{page.currently.title}</h3>
             </div>
             <ul>
-              {currentFocus.map((focus) => <li>{focus}</li>)}
+              {page.currently.items.map((focus) => <li>{focus}</li>)}
             </ul>
           </aside>
         </div>
@@ -147,23 +125,30 @@ const profileImageUrl = /^https?:/i.test(rawProfileImage)
       <section id="news" class="b-section b-news-section scroll-mt-24" aria-labelledby="news-title">
         <div class="b-section-heading">
           <div>
-            <p class="b-eyebrow">Updates</p>
-            <h2 id="news-title">News</h2>
+            <p class="b-eyebrow">{page.news.eyebrow}</p>
+            <h2 id="news-title">{page.news.title}</h2>
           </div>
         </div>
         <ol class="b-news-list mx-auto max-w-4xl">
           {recentPosts.map((post, index) => (
             <li class="b-news-item">
               <time datetime={post.data.publishedAt.toISOString()}>
-                {post.data.publishedAt.toLocaleDateString("en-US", {
+                {post.data.displayDate ?? post.data.publishedAt.toLocaleDateString("en-US", {
                   year: "numeric",
                   month: "short",
+                  timeZone: "UTC",
                 })}
               </time>
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h3>{post.data.title}</h3>
-                  {index === 0 && <span class="b-news-latest">Latest</span>}
+                  <h3>
+                    {post.data.titleLink ? (
+                      <a class="underline underline-offset-4 hover:opacity-80" href={post.data.titleLink}>
+                        {post.data.title}
+                      </a>
+                    ) : post.data.title}
+                  </h3>
+                  {index === 0 && <span class="b-news-latest">{page.news.latestLabel}</span>}
                 </div>
                 <p>{post.data.description}</p>
               </div>
@@ -177,11 +162,11 @@ const profileImageUrl = /^https?:/i.test(rawProfileImage)
       <section id="publications" class="b-section" aria-labelledby="publications-title">
         <div class="b-section-heading">
           <div>
-            <p class="b-eyebrow">Research output</p>
-            <h2 id="publications-title">Publications</h2>
+            <p class="b-eyebrow">{page.publications.eyebrow}</p>
+            <h2 id="publications-title">{page.publications.title}</h2>
           </div>
           <a href="/researches" class="b-section-link">
-            Full list <span class="i-ph-arrow-right" aria-hidden="true"></span>
+            {page.publications.linkLabel} <span class="i-ph-arrow-right" aria-hidden="true"></span>
           </a>
         </div>
         <div class="mx-auto max-w-4xl">
@@ -196,20 +181,20 @@ const profileImageUrl = /^https?:/i.test(rawProfileImage)
       </div>
       <div class="min-w-0">
         <div class="b-programme-meta">
-          <p class="b-eyebrow">AI evaluation · 2026</p>
-          <span class="b-programme-badge">Fully funded</span>
+          <p class="b-eyebrow">{page.programme.eyebrow}</p>
+          <span class="b-programme-badge">{page.programme.badge}</span>
         </div>
-        <h2 id="programme-title">International Programme on AI Evaluation: Capabilities &amp; Safety</h2>
+        <h2 id="programme-title">{page.programme.title}</h2>
         <p class="b-programme-copy">
-          I joined a fully funded, 150-hour international academic programme focused on evaluating the capabilities and safety of frontier AI systems, culminating in an in-person capstone week in Valencia.
+          {page.programme.description}
         </p>
         <a
-          href="https://ai-evaluation.org/vacancy"
+          href={page.programme.href}
           target="_blank"
           rel="noopener noreferrer"
           class="b-programme-link"
         >
-          View programme <span class="i-ph-arrow-up-right" aria-hidden="true"></span>
+          {page.programme.linkLabel} <span class="i-ph-arrow-up-right" aria-hidden="true"></span>
         </a>
       </div>
     </section>

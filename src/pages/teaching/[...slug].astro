@@ -3,6 +3,8 @@ import { getCollection, render, type CollectionEntry } from "astro:content";
 import DetailShell from "../../components/DetailShell.astro";
 import Layout from "../../layouts/Layout.astro";
 import { isSameCourse } from "../../lib/teaching";
+import teachingRaw from "../../content/pages/teaching.yml?raw";
+import { parsePageContent, teachingPageSchema } from "../../lib/page-content";
 
 export async function getStaticPaths() {
   const courses = (await getCollection("teaching", ({ data }) => !data.draft)).sort(
@@ -25,11 +27,8 @@ const { course, otherOfferings } = Astro.props as {
 };
 const { Content } = await render(course);
 const { data } = course;
-const status = {
-  current: "Current",
-  recent: "Recent",
-  past: "Past",
-}[data.status];
+const page = parsePageContent(teachingRaw, teachingPageSchema);
+const status = page.detail.statusValues[data.status];
 ---
 
 <Layout
@@ -43,24 +42,25 @@ const status = {
 >
   <DetailShell
     backHref="/teaching"
-    backLabel="All teaching"
+    backLabel={page.detail.backLabel}
     title={data.title}
     summary={data.summary}
     transitionKey={`teaching-${course.id}`}
     cover={data.cover}
     coverAlt={data.coverAlt}
     facts={[
-      { label: "Course", value: data.code },
-      { label: "Term", value: data.term },
-      { label: "Status", value: status },
+      { label: page.detail.courseLabel, value: data.code },
+      { label: page.detail.termLabel, value: data.term },
+      { label: page.detail.statusLabel, value: status },
     ]}
     tags={[...data.badges, ...data.tags]}
     highlights={data.highlights}
     resources={data.links}
+    labels={page.detail.labels}
   >
     {otherOfferings.length > 0 && (
       <section aria-labelledby="other-offerings">
-        <h2 id="other-offerings">Other offerings</h2>
+        <h2 id="other-offerings">{page.detail.otherOfferingsTitle}</h2>
         <ul>
           {otherOfferings.map((offering) => (
             <li><a href={offering.href}>{offering.term}</a></li>

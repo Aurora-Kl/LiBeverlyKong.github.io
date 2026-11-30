@@ -1,0 +1,19 @@
+# Internships /projects 页面和详情页的公共文字；每段经历在 ../projects/*.md。
+title: Internships
+description: Industry research experience by Li Kong.
+listLabel: Internship experience
+tagsLabel: Areas
+detail:
+  backLabel: All internships
+  statusLabel: Status
+  periodLabel: Period
+  statusValues:
+    active: Active
+    past: Past
+    unspecified: Unspecified
+  labels:
+    highlights: Highlights
+    details: Details
+    resources: Resources
+    topics: Topics
+    opensInNewTab: opens in a new tab

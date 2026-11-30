@@ -3,7 +3,8 @@ import { getCollection } from "astro:content";
 import FilterBar from "../components/FilterBar.astro";
 import Layout from "../layouts/Layout.astro";
 import { groupTeachingLedger, isSameCourse } from "../lib/teaching";
-import siteConfig from "../side.config";
+import teachingRaw from "../content/pages/teaching.yml?raw";
+import { parsePageContent, teachingPageSchema } from "../lib/page-content";
 
 const courses = (await getCollection("teaching", ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order,
@@ -15,22 +16,20 @@ const recentTerms = [...new Set(recent.map((course) => course.data.term))].map((
   courses: recent.filter((course) => course.data.term === term),
 }));
 const teachingLedger = groupTeachingLedger(past);
-const pageTitle = siteConfig.pageTitles.teaching.title || "Teaching";
-const pageDescription = siteConfig.pageTitles.teaching.description ||
-  "Teaching experience by Li Kong.";
+const page = parsePageContent(teachingRaw, teachingPageSchema);
 ---
 
-<Layout title={pageTitle} description={pageDescription} schemaType="CollectionPage">
+<Layout title={page.title} description={page.description} schemaType="CollectionPage">
   <div class="page-stack">
     <header class="page-header">
-      <h1 class="page-title">{pageTitle}</h1>
+      <h1 class="page-title">{page.title}</h1>
 
       <FilterBar
         total={courses.length}
         allIcon="i-mdi:school"
         items={[
-          { filter: "recent", label: "recent", count: recent.length, icon: "i-mdi:calendar-clock" },
-          { filter: "past", label: "past", count: past.length, icon: "i-mdi:history" },
+          { filter: "recent", label: page.filters.recent, count: recent.length, icon: "i-mdi:calendar-clock" },
+          { filter: "past", label: page.filters.past, count: past.length, icon: "i-mdi:history" },
         ]}
       />
     </header>
@@ -40,9 +39,9 @@ const pageDescription = siteConfig.pageTitles.teaching.description ||
         <section class="content-section teaching-section space-y-4" data-filter-section="recent" aria-labelledby="recent-courses">
           <header class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1.5 border-b border-paper-300/90 pb-3 dark:border-ink-700 sm:flex sm:items-end sm:justify-between sm:gap-5">
             <div class="contents sm:block sm:space-y-1.5">
-              <h2 id="recent-courses" class="section-heading col-start-1 row-start-1">Recent courses</h2>
+              <h2 id="recent-courses" class="section-heading col-start-1 row-start-1">{page.recent.title}</h2>
             </div>
-            <p class="entry-meta col-start-2 row-start-1 shrink-0 font-bold">{recent.length} {recent.length === 1 ? "course" : "courses"}</p>
+            <p class="entry-meta col-start-2 row-start-1 shrink-0 font-bold">{recent.length} {recent.length === 1 ? page.recent.singular : page.recent.plural}</p>
           </header>
 
           <div class="space-y-5">
@@ -77,7 +76,7 @@ const pageDescription = siteConfig.pageTitles.teaching.description ||
                             <p class="entry-summary text-sm max-w-[42rem]">{course.data.summary}</p>
                             {previousTerms.length > 0 && (
                               <p class="pt-0.5 font-sans text-xs leading-5 text-ink-500 dark:text-paper-400">
-                                Previously taught <span class="font-bold text-ink-700 dark:text-paper-200">{previousTerms.join(", ")}</span>
+                                {page.recent.previouslyTaughtPrefix} <span class="font-bold text-ink-700 dark:text-paper-200">{previousTerms.join(", ")}</span>
                               </p>
                             )}
                           </div>
@@ -97,12 +96,12 @@ const pageDescription = siteConfig.pageTitles.teaching.description ||
 		<section class="content-section teaching-section space-y-4" data-filter-section="past" aria-labelledby="past-courses">
 		  <header class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1.5 border-b border-paper-300/90 pb-3 dark:border-ink-700 sm:flex sm:items-end sm:justify-between sm:gap-5">
 			<div class="contents sm:block sm:space-y-1.5">
-			  <h2 id="past-courses" class="section-heading col-start-1 row-start-1">Teaching history</h2>
-			  <p class="body-copy col-span-2 row-start-2 max-w-2xl text-ink-600 dark:text-paper-300">Earlier courses grouped by course and term.</p>
+			  <h2 id="past-courses" class="section-heading col-start-1 row-start-1">{page.history.title}</h2>
+			  <p class="body-copy col-span-2 row-start-2 max-w-2xl text-ink-600 dark:text-paper-300">{page.history.description}</p>
 			</div>
             <p class="entry-meta col-start-2 row-start-1 shrink-0 font-bold">
-              <span class="sm:hidden">{teachingLedger.length} {teachingLedger.length === 1 ? "course" : "courses"}</span>
-              <span class="hidden sm:inline">{teachingLedger.length} {teachingLedger.length === 1 ? "course" : "courses"}, {past.length} {past.length === 1 ? "offering" : "offerings"}</span>
+              <span class="sm:hidden">{teachingLedger.length} {teachingLedger.length === 1 ? page.history.courseSingular : page.history.coursePlural}</span>
+              <span class="hidden sm:inline">{teachingLedger.length} {teachingLedger.length === 1 ? page.history.courseSingular : page.history.coursePlural}, {past.length} {past.length === 1 ? page.history.offeringSingular : page.history.offeringPlural}</span>
             </p>
           </header>
 
@@ -126,7 +125,7 @@ const pageDescription = siteConfig.pageTitles.teaching.description ||
 					</h3>
 					<p class="entry-summary text-sm max-w-[42rem]">{course.data.summary}</p>
 					<p class="pt-0.5 font-sans text-xs leading-5 text-ink-500 dark:text-paper-400">
-					  Offered <span class="font-bold text-ink-700 dark:text-paper-200">{terms.join(", ")}</span>
+					  {page.history.offeredPrefix} <span class="font-bold text-ink-700 dark:text-paper-200">{terms.join(", ")}</span>
 					</p>
 				  </div>
 				  <span class="i-mdi:arrow-right mt-1 hidden text-lg text-accent-600 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none dark:text-accent-300 sm:block" aria-hidden="true"></span>

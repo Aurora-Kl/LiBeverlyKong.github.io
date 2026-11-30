@@ -5,9 +5,10 @@ open-source Scholar Pages template.
 
 ## Content map
 
-- `site.config.ts` — identity, navigation, profile links, page copy, and homepage sections.
+- `src/content/pages/` — one editable YAML text file for every page; see its Chinese editing guide.
+- `site.config.ts` — site-wide identity, navigation, profile links, image, and footer settings.
 - `src/data/publications.bib` — publications and manuscripts.
-- `src/data/about.yml` — structured CV content.
+- `src/content/pages/about.yml` — structured CV content.
 - `src/content/projects/` — internship records (the template's project collection is reused internally).
 - `src/content/teaching/` — teaching records.
 - `src/content/posts/` — news and academic updates.

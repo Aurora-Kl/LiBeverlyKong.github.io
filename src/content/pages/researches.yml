@@ -1,0 +1,9 @@
+# Publications /researches 页面文字；论文条目在 src/data/publications.bib。
+title: Publications
+description: Publications by Li Kong.
+count:
+  singular: paper
+  plural: papers
+  suffix: newest first
+listLabel: Publications in reverse chronological order
+emptyMessage: No publications to display yet.

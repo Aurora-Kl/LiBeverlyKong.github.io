@@ -1,0 +1,51 @@
+# 首页 / 的全部页面文字。个人姓名、头像和联系方式仍在根目录 site.config.ts。
+seo:
+  title: Home
+  description: I am a second-year master's student at the Gaoling School of Artificial Intelligence, Renmin University of China. I received my B.S. in Computer Science and Technology from Xu Teli Honors College, Beijing Institute of Technology.
+
+profileHeadline: I am an AI researcher interested in problems that are both intellectually intriguing and practically meaningful.
+profileWinkLabel: wink
+contactLinksLabel: Contact links
+
+biography:
+  eyebrow: About
+  title: Biography
+  paragraphs:
+    - I am a second-year master's student at the Gaoling School of Artificial Intelligence, Renmin University of China. I received my B.S. in Computer Science and Technology from Xu Teli Honors College, Beijing Institute of Technology.
+    - I am an AI researcher interested in problems that are both intellectually intriguing and practically meaningful. My research interests span large language models, mechanism design, and intelligent systems, and I enjoy exploring new ideas across different areas of AI.
+
+interests:
+  eyebrow: A few things that excite me
+  title: Things I Find Interesting
+  items:
+    - label: Intelligence
+      statement: How AI learns, reasons, and evolves.
+    - label: Capability
+      statement: Making intelligent systems better, faster, and more reliable.
+    - label: Interaction
+      statement: Where intelligence meets incentives, decisions, and the real world.
+
+currently:
+  title: Currently
+  items:
+    - Auditing neural auction mechanisms
+    - Applying LLM post-training to domain-specific advertising applications
+    - Exploring evaluation awareness in large language models
+
+news:
+  eyebrow: Updates
+  title: News
+  latestLabel: Latest
+
+publications:
+  eyebrow: Research output
+  title: Publications
+  linkLabel: Full list
+
+programme:
+  eyebrow: AI evaluation · 2026
+  badge: Fully funded
+  title: "International Programme on AI Evaluation: Capabilities & Safety"
+  description: I joined a fully funded, 150-hour international academic programme focused on evaluating the capabilities and safety of frontier AI systems, culminating in an in-person capstone week in Valencia.
+  linkLabel: View programme
+  href: https://ai-evaluation.org/vacancy

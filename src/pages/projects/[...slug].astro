@@ -2,6 +2,8 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import DetailShell from "../../components/DetailShell.astro";
 import Layout from "../../layouts/Layout.astro";
+import projectsRaw from "../../content/pages/projects.yml?raw";
+import { parsePageContent, projectsPageSchema } from "../../lib/page-content";
 
 export async function getStaticPaths() {
   const projects = await getCollection("projects", ({ data }) => !data.draft);
@@ -14,7 +16,8 @@ export async function getStaticPaths() {
 const { project } = Astro.props as { project: CollectionEntry<"projects"> };
 const { Content } = await render(project);
 const { data } = project;
-const status = data.status[0].toUpperCase() + data.status.slice(1);
+const page = parsePageContent(projectsRaw, projectsPageSchema);
+const status = page.detail.statusValues[data.status];
 ---
 
 <Layout
@@ -28,20 +31,21 @@ const status = data.status[0].toUpperCase() + data.status.slice(1);
 >
   <DetailShell
     backHref="/projects"
-    backLabel="All internships"
+    backLabel={page.detail.backLabel}
     title={data.title}
     summary={data.summary}
     transitionKey={`project-${project.id}`}
     cover={data.cover}
     coverAlt={data.coverAlt}
     facts={[
-      { label: "Status", value: status },
-      { label: "Period", value: data.period },
+      { label: page.detail.statusLabel, value: status },
+      { label: page.detail.periodLabel, value: data.period },
       ...data.metadata,
     ]}
     tags={[...data.badges, ...data.tech]}
     highlights={data.highlights}
     resources={data.links}
+    labels={page.detail.labels}
   >
     <Content />
   </DetailShell>

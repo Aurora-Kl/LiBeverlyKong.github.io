@@ -1,0 +1,35 @@
+# Teaching /teaching 页面和详情页的公共文字；每门课程在 ../teaching/*.md。
+title: Teaching
+description: Teaching experience by Li Kong.
+filters:
+  recent: recent
+  past: past
+recent:
+  title: Recent courses
+  singular: course
+  plural: courses
+  previouslyTaughtPrefix: Previously taught
+history:
+  title: Teaching history
+  description: Earlier courses grouped by course and term.
+  courseSingular: course
+  coursePlural: courses
+  offeringSingular: offering
+  offeringPlural: offerings
+  offeredPrefix: Offered
+detail:
+  backLabel: All teaching
+  courseLabel: Course
+  termLabel: Term
+  statusLabel: Status
+  statusValues:
+    current: Current
+    recent: Recent
+    past: Past
+  otherOfferingsTitle: Other offerings
+  labels:
+    highlights: Highlights
+    details: Details
+    resources: Resources
+    topics: Topics
+    opensInNewTab: opens in a new tab

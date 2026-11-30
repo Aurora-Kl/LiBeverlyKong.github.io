@@ -24,6 +24,13 @@ interface Props {
   tags?: string[];
   highlights?: string[];
   resources?: Resource[];
+  labels?: {
+    highlights: string;
+    details: string;
+    resources: string;
+    topics: string;
+    opensInNewTab: string;
+  };
 }
 
 const {
@@ -38,6 +45,13 @@ const {
   tags = [],
   highlights = [],
   resources = [],
+  labels = {
+    highlights: "Highlights",
+    details: "Details",
+    resources: "Resources",
+    topics: "Topics",
+    opensInNewTab: "opens in a new tab",
+  },
 } = Astro.props;
 ---
 
@@ -86,7 +100,7 @@ const {
     <div class="order-2 min-w-0 space-y-8 lg:order-1">
       {highlights.length > 0 && (
         <section class="border-y border-paper-300/90 py-5 dark:border-ink-700" aria-labelledby="detail-highlights">
-          <h2 id="detail-highlights" class="entry-title mb-3 text-[1.125rem]">Highlights</h2>
+          <h2 id="detail-highlights" class="entry-title mb-3 text-[1.125rem]">{labels.highlights}</h2>
           <ul class="grid gap-3 sm:grid-cols-2">
             {highlights.map((highlight) => (
               <li class="flex gap-3 font-sans text-sm leading-6 text-ink-700 dark:text-paper-300">
@@ -114,7 +128,7 @@ const {
     <aside class="order-1 space-y-6 lg:order-2 lg:sticky lg:top-24" aria-label="Details and resources">
       {facts.length > 0 && (
         <section class="rounded-2xl bg-paper-100/90 p-4 dark:bg-ink-900/70 sm:p-5" aria-labelledby="detail-facts">
-          <h2 id="detail-facts" class="entry-title mb-4 text-[1.125rem]">Details</h2>
+          <h2 id="detail-facts" class="entry-title mb-4 text-[1.125rem]">{labels.details}</h2>
           <dl class="space-y-4">
             {facts.map((fact) => (
               <div class="space-y-1 border-t border-paper-300/90 pt-3 first:border-0 first:pt-0 dark:border-ink-700">
@@ -128,7 +142,7 @@ const {
 
       {resources.length > 0 && (
         <section aria-labelledby="detail-resources">
-          <h2 id="detail-resources" class="entry-title mb-3 text-[1.125rem]">Resources</h2>
+          <h2 id="detail-resources" class="entry-title mb-3 text-[1.125rem]">{labels.resources}</h2>
           <div class="flex flex-col items-start gap-1">
             {resources.map((resource, index) => (
               <a
@@ -139,7 +153,7 @@ const {
               >
                 <span>{resource.label}</span>
                 <span class="i-mdi:arrow-top-right shrink-0" aria-hidden="true"></span>
-                <span class="sr-only"> opens in a new tab</span>
+                <span class="sr-only"> {labels.opensInNewTab}</span>
               </a>
             ))}
           </div>
@@ -148,7 +162,7 @@ const {
 
       {tags.length > 0 && (
         <section aria-labelledby="detail-topics">
-          <h2 id="detail-topics" class="entry-title mb-3 text-[1.125rem]">Topics</h2>
+          <h2 id="detail-topics" class="entry-title mb-3 text-[1.125rem]">{labels.topics}</h2>
           <div class="flex flex-wrap gap-2">
             {tags.map((tag) => <span class="meta-chip">{tag}</span>)}
           </div>

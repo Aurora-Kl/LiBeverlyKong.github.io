@@ -1,10 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import PageJumpNav from "../components/PageJumpNav.astro";
-import aboutRaw from "../data/about.yml?raw";
+import aboutRaw from "../content/pages/about.yml?raw";
 import { aboutDataSchema } from "../lib/about";
 import { createUniqueSectionId } from "../lib/section-id";
-import siteConfig from "../side.config";
 import { parse } from "yaml";
 
 const aboutData = aboutDataSchema.parse(parse(aboutRaw) ?? {});
@@ -19,9 +18,21 @@ const education = (aboutData.education ?? []).filter(
   (item) => item.degree || item.institution || item.year !== undefined,
 );
 const sections = aboutData.sections ?? [];
+const labels = aboutData.labels ?? {
+  profile: "Profile",
+  experience: "Experience",
+  education: "Education",
+  service: "Academic Service",
+  appointmentSingular: "appointment",
+  appointmentPlural: "appointments",
+  degreeSingular: "degree",
+  degreePlural: "degrees",
+  recordSingular: "record",
+  recordPlural: "records",
+};
 
-const pageTitle = siteConfig.pageTitles.about.title || "About";
-const pageDescription = siteConfig.pageTitles.about.description || "";
+const pageTitle = aboutData.hero?.title || "About";
+const pageDescription = aboutData.hero?.description || "";
 
 const fixedSectionIds = new Set(["profile", "education", "experience", "service"]);
 const usedSectionIds = new Set(fixedSectionIds);
@@ -52,10 +63,10 @@ const customSections = sections
   .filter((section) => section.items.length > 0);
 
 const aboutNavItems = [
-  ...(profile.length > 0 ? [{ href: "#profile", label: "Profile" }] : []),
-  ...(experience.length > 0 ? [{ href: "#experience", label: "Experience" }] : []),
-  ...(education.length > 0 ? [{ href: "#education", label: "Education" }] : []),
-  ...(service.length > 0 ? [{ href: "#service", label: "Service" }] : []),
+  ...(profile.length > 0 ? [{ href: "#profile", label: labels.profile }] : []),
+  ...(experience.length > 0 ? [{ href: "#experience", label: labels.experience }] : []),
+  ...(education.length > 0 ? [{ href: "#education", label: labels.education }] : []),
+  ...(service.length > 0 ? [{ href: "#service", label: labels.service }] : []),
   ...customSections.map((section) => ({
     href: `#${section.id}`,
     label: section.label,
@@ -82,7 +93,7 @@ const aboutNavItems = [
         profile.length > 0 && (
           <section id="profile" class="content-section scroll-mt-24 space-y-4">
             <header class="border-b border-paper-300/90 pb-3 dark:border-ink-700">
-              <h2 class="section-heading">Profile</h2>
+              <h2 class="section-heading">{labels.profile}</h2>
             </header>
             <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {profile.map((item) => (
@@ -107,9 +118,9 @@ const aboutNavItems = [
             {experience.length > 0 && (
               <section id="experience" class="content-section scroll-mt-24 space-y-4">
                 <header class="flex items-end justify-between gap-4 border-b border-paper-300/90 pb-3 dark:border-ink-700">
-                  <h2 class="section-heading">Experience</h2>
+                  <h2 class="section-heading">{labels.experience}</h2>
                   <p class="font-mono text-xs font-semibold tabular-nums text-ink-500 dark:text-paper-400">
-                    {experience.length} {experience.length === 1 ? "appointment" : "appointments"}
+                    {experience.length} {experience.length === 1 ? labels.appointmentSingular : labels.appointmentPlural}
                   </p>
                 </header>
 
@@ -155,9 +166,9 @@ const aboutNavItems = [
             {education.length > 0 && (
               <section id="education" class="content-section scroll-mt-24 space-y-4">
                 <header class="flex items-end justify-between gap-4 border-b border-paper-300/90 pb-3 dark:border-ink-700">
-                  <h2 class="section-heading">Education</h2>
+                  <h2 class="section-heading">{labels.education}</h2>
                   <p class="font-mono text-xs font-semibold tabular-nums text-ink-500 dark:text-paper-400">
-                    {education.length} {education.length === 1 ? "degree" : "degrees"}
+                    {education.length} {education.length === 1 ? labels.degreeSingular : labels.degreePlural}
                   </p>
                 </header>
 
@@ -198,9 +209,9 @@ const aboutNavItems = [
             {service.length > 0 && (
               <section id="service" class="content-section scroll-mt-24 space-y-4">
                 <header class="flex items-end justify-between gap-4 border-b border-paper-300/90 pb-3 dark:border-ink-700">
-                  <h2 class="section-heading">Academic Service</h2>
+                  <h2 class="section-heading">{labels.service}</h2>
                   <p class="font-mono text-xs font-semibold tabular-nums text-ink-500 dark:text-paper-400">
-                    {service.length} {service.length === 1 ? "record" : "records"}
+                    {service.length} {service.length === 1 ? labels.recordSingular : labels.recordPlural}
                   </p>
                 </header>
 

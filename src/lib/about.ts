@@ -30,9 +30,23 @@ const customItemSchema = z
 
 export const aboutDataSchema = z
 	.object({
-		// Kept for compatibility; visible page copy is configured in site.config.ts.
 		hero: z
 			.object({ title: optionalText, description: optionalText })
+			.strict()
+			.optional(),
+		labels: z
+			.object({
+				profile: contentTextSchema,
+				experience: contentTextSchema,
+				education: contentTextSchema,
+				service: contentTextSchema,
+				appointmentSingular: contentTextSchema,
+				appointmentPlural: contentTextSchema,
+				degreeSingular: contentTextSchema,
+				degreePlural: contentTextSchema,
+				recordSingular: contentTextSchema,
+				recordPlural: contentTextSchema,
+			})
 			.strict()
 			.optional(),
 		profile: z

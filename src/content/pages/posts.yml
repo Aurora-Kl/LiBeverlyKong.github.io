@@ -1,0 +1,14 @@
+# News 文章详情页的公共文字；每篇内容在 ../posts/*.md。/posts 会跳转到首页 News 区域。
+title: News
+description: Recent research, academic, and teaching updates.
+detail:
+  allNewsLabel: All news
+  publishedLabel: Published
+  readingTimeLabel: Reading time
+  readingTimeSuffix: min
+  updatedLabel: Updated
+  topicsLabel: Article topics
+  backLabel: Back to all news
+  shareLabel: Share this update
+  shareTwitterLabel: Share on Twitter
+  shareLinkedInLabel: Share on LinkedIn
