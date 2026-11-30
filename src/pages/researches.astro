@@ -12,9 +12,6 @@ const page = parsePageContent(researchesRaw, researchesPageSchema);
 <Layout title={page.title} description={page.description} schemaType="CollectionPage">
   <div class="page-stack">
     <header class="page-header">
-      <p class="font-sans text-xs font-bold uppercase tracking-[0.12em] text-accent-600 dark:text-accent-300">
-        {papers.length} {papers.length === 1 ? page.count.singular : page.count.plural} · {page.count.suffix}
-      </p>
       <h1 class="page-title">{page.title}</h1>
     </header>
 
@@ -24,7 +21,7 @@ const page = parsePageContent(researchesRaw, researchesPageSchema);
       data-publication-total={papers.length}
     >
       {papers.length > 0 ? (
-        <PublicationList papers={papers} />
+        <PublicationList papers={papers} authorRoles={page.authorRoles} />
       ) : (
         <p data-empty-publications class="body-copy">{page.emptyMessage}</p>
       )}

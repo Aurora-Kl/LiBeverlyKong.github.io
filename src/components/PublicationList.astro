@@ -2,12 +2,25 @@
 import type { BibEntry } from "../lib/bibtex";
 import siteConfig from "../side.config";
 
-interface Props { papers: BibEntry[]; }
+interface Props {
+  papers: BibEntry[];
+  authorRoles?: { corresponding: string; coFirst: string };
+}
 
-const { papers } = Astro.props;
+const { papers, authorRoles } = Astro.props;
+const correspondingSymbol = "*";
+const coFirstSymbol = "†";
+const hasCorrespondingAuthors = papers.some((paper) => paper.correspondingAuthors?.length);
+const hasCoFirstAuthors = papers.some((paper) => paper.coFirstAuthors?.length);
 ---
 
 <div>
+  {authorRoles && (hasCorrespondingAuthors || hasCoFirstAuthors) && (
+    <p class="mb-5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-600 dark:text-paper-300">
+      {hasCorrespondingAuthors && <span>{correspondingSymbol} {authorRoles.corresponding}</span>}
+      {hasCoFirstAuthors && <span>{coFirstSymbol} {authorRoles.coFirst}</span>}
+    </p>
+  )}
   <ol data-publication-list class="b-publication-list">
     {papers.map((paper) => {
       return (
@@ -19,7 +32,17 @@ const { papers } = Astro.props;
                 <span class="b-authors">
                   {paper.authors.map((author, index) => (
                     <>
-                      <span class:list={[author === siteConfig.author && "b-site-author"]}>{author}</span>
+                      <span class:list={[author === siteConfig.author && "b-site-author"]}>
+                        {author}{
+                          authorRoles && paper.correspondingAuthors?.includes(author) && (
+                            <><sup aria-hidden="true">{correspondingSymbol}</sup><span class="sr-only"> ({authorRoles.corresponding})</span></>
+                          )
+                        }{
+                          authorRoles && paper.coFirstAuthors?.includes(author) && (
+                            <><sup aria-hidden="true">{coFirstSymbol}</sup><span class="sr-only"> ({authorRoles.coFirst})</span></>
+                          )
+                        }
+                      </span>
                       {index < paper.authors.length - 1 && <span>, </span>}
                     </>
                   ))}
@@ -75,6 +98,7 @@ const { papers } = Astro.props;
   .b-publication { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr); gap: 0.75rem; align-items: start; }
   .b-paper-icon { margin-top: 0.22rem; color: #64748b; font-size: 1.15rem; }
   .b-citation-line { color: #334155; font-size: 1rem; line-height: 1.75; }
+  .b-authors sup { font-size: 0.75em; line-height: 0; }
   .b-site-author { font-weight: 700; color: #0f172a; }
   .b-paper-title, .b-paper-title-static { font-weight: 700; }
   .b-paper-title { color: #2563eb; text-decoration: none; }

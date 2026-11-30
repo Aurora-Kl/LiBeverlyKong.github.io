@@ -23,8 +23,8 @@ const posts = defineCollection({
 		z
 			.object({
 				title: text,
-				titleLink: z.url({ protocol: /^https?$/ }).optional(),
 				description: text,
+				showBodyInNews: z.boolean().default(false),
 				publishedAt: z.coerce.date(),
 				displayDate: text.optional(),
 				updatedAt: z.coerce.date().optional(),

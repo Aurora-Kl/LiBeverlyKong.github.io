@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import PublicationList from "../components/PublicationList.astro";
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 import { getAllPapers } from "../lib/papers";
 import siteConfig from "../side.config";
 import { Image } from "astro:assets";
@@ -18,8 +18,14 @@ const recentPosts = (await getCollection("posts"))
       new Date(a.data.publishedAt).getTime(),
   )
   .slice(0, 3);
+const newsItems = await Promise.all(
+  recentPosts.map(async (post) => ({
+    post,
+    Content: post.data.showBodyInNews ? (await render(post)).Content : undefined,
+  })),
+);
 
-const papers = getAllPapers();
+const papers = getAllPapers().slice(0, 4);
 const rawProfileImage = siteConfig.hero.profileImage.trim();
 const profileImageUrl = /^https?:/i.test(rawProfileImage)
   ? rawProfileImage
@@ -130,7 +136,7 @@ const profileImageUrl = /^https?:/i.test(rawProfileImage)
           </div>
         </div>
         <ol class="b-news-list mx-auto max-w-4xl">
-          {recentPosts.map((post, index) => (
+          {newsItems.map(({ post, Content }, index) => (
             <li class="b-news-item">
               <time datetime={post.data.publishedAt.toISOString()}>
                 {post.data.displayDate ?? post.data.publishedAt.toLocaleDateString("en-US", {
@@ -141,16 +147,10 @@ const profileImageUrl = /^https?:/i.test(rawProfileImage)
               </time>
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h3>
-                    {post.data.titleLink ? (
-                      <a class="underline underline-offset-4 hover:opacity-80" href={post.data.titleLink}>
-                        {post.data.title}
-                      </a>
-                    ) : post.data.title}
-                  </h3>
+                  <h3>{post.data.title}</h3>
                   {index === 0 && <span class="b-news-latest">{page.news.latestLabel}</span>}
                 </div>
-                <p>{post.data.description}</p>
+                {Content ? <div class="b-news-copy"><Content /></div> : <p>{post.data.description}</p>}
               </div>
             </li>
           ))}
@@ -244,7 +244,8 @@ const profileImageUrl = /^https?:/i.test(rawProfileImage)
   .b-news-item h3 {
     color: #0f172a; font-family: "Fraunces", serif; font-size: 1.12rem; font-weight: 600; line-height: 1.4;
   }
-  .b-news-item p { margin-top: 0.3rem; color: #64748b; font-size: 0.98rem; line-height: 1.6; }
+  .b-news-item p, .b-news-copy :global(p) { margin-top: 0.3rem; color: #64748b; font-size: 0.98rem; line-height: 1.6; }
+  .b-news-copy :global(a) { text-decoration: underline; text-underline-offset: 0.2em; }
   .b-news-latest {
     display: inline-flex; align-items: center; border-radius: 999px; background: #dbeafe;
     padding: 0.2rem 0.55rem; color: #1d4ed8; font-size: 0.65rem; font-weight: 800;
@@ -372,6 +373,7 @@ const profileImageUrl = /^https?:/i.test(rawProfileImage)
   :global(html.dark) .b-news-item { border-color: #334155; }
   :global(html.dark) .b-news-item h3 { color: #f8fafc; }
   :global(html.dark) .b-news-item p,
+  :global(html.dark) .b-news-copy :global(p),
   :global(html.dark) .b-news-item time { color: #94a3b8; }
   :global(html.dark) .b-news-latest { background: rgb(30 58 138 / 0.55); color: #bfdbfe; }
   @media (max-width: 900px) {

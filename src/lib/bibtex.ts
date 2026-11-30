@@ -10,6 +10,8 @@ export interface BibEntry {
 	type: string;
 	title: string;
 	authors: string[];
+	correspondingAuthors?: string[];
+	coFirstAuthors?: string[];
 	authorParts?: BibAuthor[];
 	rawBibtex?: string;
 	year?: number;
@@ -84,6 +86,10 @@ function nameParts(name: string): BibAuthor {
 function displayAuthor(author: BibAuthor): string {
 	return author.literal ?? [author.given, author.family].filter(Boolean).join(' ') +
 		(author.suffix ? `, ${author.suffix}` : '');
+}
+
+function parseAuthors(value = ''): BibAuthor[] {
+	return splitOutsideBraces(value, /\s+and\s+/).map(nameParts);
 }
 
 function initials(name: string): string {
@@ -247,7 +253,7 @@ export function parseBibtex(raw: string): BibEntry[] {
 		ids.add(id);
 		const fields = parseFields(block.value.slice(comma + 1), macros);
 		if (!fields.title?.trim()) throw new Error(`BibTeX entry ${id} needs a title`);
-		const authorParts = fields.author ? splitOutsideBraces(fields.author, /\s+and\s+/).map(nameParts) : [];
+		const authorParts = parseAuthors(fields.author);
 		const text = (key: string) => fields[key] ? displayText(fields[key]) : undefined;
 		const publicField = text('public')?.toLowerCase();
 		const year = fields.year ? Number(displayText(fields.year)) : undefined;
@@ -264,6 +270,8 @@ export function parseBibtex(raw: string): BibEntry[] {
 			id, type,
 			title: displayText(fields.title),
 			authors: authorParts.map(displayAuthor),
+			...(fields.corresponding && { correspondingAuthors: parseAuthors(fields.corresponding).map(displayAuthor) }),
+			...(fields.cofirst && { coFirstAuthors: parseAuthors(fields.cofirst).map(displayAuthor) }),
 			authorParts,
 			rawBibtex: [...definitions, source].join('\n'),
 			year,

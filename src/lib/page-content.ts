@@ -67,7 +67,7 @@ export const projectsPageSchema = z.object({
 export const researchesPageSchema = z.object({
   title: text,
   description: text,
-  count: z.object({ singular: text, plural: text, suffix: text }),
+  authorRoles: z.object({ corresponding: text, coFirst: text }),
   listLabel: text,
   emptyMessage: text,
 });
